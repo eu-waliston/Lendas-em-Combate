@@ -1,0 +1,143 @@
+
+extends Node2D
+
+const SPRITE_PATH := "res://assets/characters/vesna/sprites/"
+
+const FRAME_SIZE := Vector2i(64, 64)
+const SPRITE_SCALE := Vector2(4.0, 4.0)
+const WALK_SPEED := 260.0
+
+var fighter: AnimatedSprite2D
+var sprite_frames := SpriteFrames.new()
+var attacking := false
+
+func _ready() -> void:
+    create_arena()
+    create_animations()
+    create_fighter()
+
+func create_arena() -> void:
+    queue_redraw()
+
+func create_animations() -> void:
+    add_strip_animation("idle", "vesna_idle_right_strip.png", 10, true)
+    add_strip_animation("punch", "vesna_punch_right_strip.png", 11, false)
+    add_strip_animation("kick", "vesna_kick_right_strip.png", 14, false)
+
+func add_strip_animation(
+    animation_name: String,
+    file_name: String,
+    frame_count: int,
+    looping: bool
+) -> void:
+    var texture := load(SPRITE_PATH + file_name) as Texture2D
+
+    if texture == null:
+        push_error("Não foi possível carregar: " + file_name)
+        return
+
+    sprite_frames.add_animation(animation_name)
+    sprite_frames.set_animation_loop(animation_name, looping)
+    sprite_frames.set_animation_speed(animation_name, 12.0)
+
+    for i in range(frame_count):
+        var atlas := AtlasTexture.new()
+        atlas.atlas = texture
+        atlas.region = Rect2(
+            i * FRAME_SIZE.x,
+            0,
+            FRAME_SIZE.x,
+            FRAME_SIZE.y
+        )
+
+        sprite_frames.add_frame(animation_name, atlas)
+
+func create_fighter() -> void:
+    fighter = AnimatedSprite2D.new()
+    fighter.name = "Vesna"
+    fighter.sprite_frames = sprite_frames
+    fighter.position = Vector2(400, 440)
+    fighter.scale = SPRITE_SCALE
+
+    add_child(fighter)
+    fighter.play("idle")
+
+    fighter.animation_finished.connect(_on_animation_finished)
+
+func _process(delta: float) -> void:
+    if attacking:
+        return
+
+    var direction := Input.get_axis("ui_left", "ui_right")
+
+    fighter.position.x += direction * WALK_SPEED * delta
+    fighter.position.x = clampf(
+        fighter.position.x,
+        100.0,
+        1180.0
+    )
+
+    if direction != 0:
+        fighter.flip_h = direction < 0
+
+func _unhandled_input(event: InputEvent) -> void:
+    if event is InputEventKey and event.pressed and not event.echo:
+        match event.physical_keycode:
+            KEY_J:
+                play_attack("punch")
+            KEY_K:
+                play_attack("kick")
+            KEY_ESCAPE:
+                get_tree().quit()
+
+func play_attack(animation_name: String) -> void:
+    if attacking:
+        return
+
+    attacking = true
+    fighter.play(animation_name)
+
+func _on_animation_finished() -> void:
+    if fighter.animation == "idle":
+        return
+
+    attacking = false
+    fighter.play("idle")
+
+func _draw() -> void:
+    draw_rect(
+        Rect2(0, 0, 1280, 720),
+        Color("#171923")
+    )
+
+    draw_rect(
+        Rect2(0, 480, 1280, 240),
+        Color("#292b36")
+    )
+
+    draw_line(
+        Vector2(0, 480),
+        Vector2(1280, 480),
+        Color("#c04b42"),
+        3.0
+    )
+
+    draw_string(
+        ThemeDB.fallback_font,
+        Vector2(30, 45),
+        "VESNA - COMBAT TEST",
+        HORIZONTAL_ALIGNMENT_LEFT,
+        -1,
+        24,
+        Color.WHITE
+    )
+
+    draw_string(
+        ThemeDB.fallback_font,
+        Vector2(30, 680),
+        "A / D: MOVIMENTO     J: SOCO     K: CHUTE     ESC: SAIR",
+        HORIZONTAL_ALIGNMENT_LEFT,
+        -1,
+        18,
+        Color("#dddddd")
+    )
