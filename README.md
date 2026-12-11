@@ -25,8 +25,8 @@
 
 1. Clone o repositório:
    ```bash
-   git clone https://github.com/eu-waliston/Lendas-em-Combate-Prot-tipo-de-combate.git
-   cd Lendas-em-Combate-Prot-tipo-de-combate
+   git clone https://github.com/eu-waliston/Lendas-em-Combate.git
+   cd Lendas-em-Combate
    ```
 2. Abra o projeto pelo Godot, selecione `project.godot` e execute com **F5**.
 3. Para executar o teste automatizado sem abrir uma janela:
