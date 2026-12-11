@@ -3,23 +3,7 @@ extends RefCounted
 ## Lógica pura (sem nó de cena): o MatchController desenha e resolve os acertos.
 
 const MoveData = preload("res://scripts/combat/move_data.gd")
-
-
-const SPRITE_PATH := "res://assets/characters/vesna/sprites/"
-
-const SPRITES := {
-	"idle_left": preload("res://assets/characters/vesna/sprites/vesna_idle_left_strip.png"),
-	"idle_right": preload("res://assets/characters/vesna/sprites/vesna_idle_right_strip.png"),
-	"punch_left": preload("res://assets/characters/vesna/sprites/vesna_punch_left_strip.png"),
-	"punch_right": preload("res://assets/characters/vesna/sprites/vesna_punch_right_strip.png"),
-	"kick_left": preload("res://assets/characters/vesna/sprites/vesna_kick_left_strip.png"),
-	"kick_right": preload("res://assets/characters/vesna/sprites/vesna_kick_right_strip.png"),
-	"hit_left": preload("res://assets/characters/vesna/sprites/vesna_hit_left_strip.png"),
-	"hit_right": preload("res://assets/characters/vesna/sprites/vesna_hit_right_strip.png"),
-}
-
-const SPRITE_FRAME_SIZE := Vector2(64.0, 64.0)
-const SPRITE_SCALE := 2.5
+const CharacterRenderer = preload("res://scripts/characters/character_renderer.gd")
 
 
 enum State {
@@ -45,6 +29,7 @@ var index: int = 0
 var prefix: String = "p1"
 var display_name: String = ""
 var char_data: Dictionary = {}
+var character_renderer
 var moves: Dictionary = {}
 var max_hp: int = 100
 var hp: int = 100
@@ -80,6 +65,7 @@ func _init(p_index: int, p_char: Dictionary) -> void:
 	index = p_index
 	prefix = "p%d" % (p_index + 1)
 	char_data = p_char
+	character_renderer = CharacterRenderer.new(p_char)
 	display_name = p_char["name"]
 	moves = p_char["moves"]
 	max_hp = p_char["hp"]
@@ -541,124 +527,23 @@ func state_name() -> String:
 	return State.keys()[state]
 
 
-func _get_visual_animation() -> String:
-	if state in [State.HITSTUN, State.BLOCKSTUN, State.LAUNCHED,
-			State.KNOCKDOWN, State.KO]:
-		return "hit"
-
-	if state == State.ATTACK and move != null:
-		return "kick" if move.limb == "leg" else "punch"
-
-	return "idle"
-
-
-func _get_visual_frame(animation: String) -> int:
-	match animation:
-		"idle":
-			return int(tick_count / 8.0) % 10
-		"punch":
-			return mini(int(float(move_frame) / maxf(1.0, float(move.total_frames())) * 11.0), 10)
-		"kick":
-			return mini(int(float(move_frame) / maxf(1.0, float(move.total_frames())) * 14.0), 13)
-		"hit":
-			return int(tick_count / 4.0) % 7
-
-	return 0
-
-
-func _draw_sprite(c: CanvasItem) -> void:
-	var animation := _get_visual_animation()
-	var direction := "right" if facing > 0 else "left"
-	var texture: Texture2D = SPRITES[animation + "_" + direction]
-
-	var frame_count := 10
-	match animation:
-		"punch":
-			frame_count = 11
-		"kick":
-			frame_count = 14
-		"hit":
-			frame_count = 7
-
-	var frame := clampi(_get_visual_frame(animation), 0, frame_count - 1)
-
-	var source := Rect2(
-		Vector2(frame * SPRITE_FRAME_SIZE.x, 0),
-		SPRITE_FRAME_SIZE
-	)
-
-	var destination_size := SPRITE_FRAME_SIZE * SPRITE_SCALE
-	var destination := Rect2(
-		Vector2(pos.x - destination_size.x / 2.0, pos.y - destination_size.y),
-		destination_size
-	)
-
-	c.draw_texture_rect_region(
-		texture,
-		destination,
-		source,
-		Color.WHITE
-	)
-
-
-
 func draw(c: CanvasItem, show_boxes: bool) -> void:
-	# Sombra do lutador
-	c.draw_rect(
-		Rect2(pos.x - 34.0, GROUND_Y - 4.0, 68.0, 8.0),
-		Color(0, 0, 0, 0.35)
+	var move_limb := move.limb if move != null else ""
+	var move_total_frames := move.total_frames() if move != null else 0
+
+	character_renderer.draw(
+		c,
+		pos,
+		GROUND_Y,
+		facing,
+		state_name(),
+		move_limb,
+		move_frame,
+		move_total_frames,
+		tick_count
 	)
 
-	# Seleciona a animação conforme o estado de combate
-	var animation := _get_visual_animation()
-	var direction := "right" if facing > 0 else "left"
-
-	var texture: Texture2D = SPRITES[animation + "_" + direction]
-
-	# Quantidade de frames de cada animação
-	var frame_count := 10
-
-	match animation:
-		"punch":
-			frame_count = 11
-		"kick":
-			frame_count = 14
-		"hit":
-			frame_count = 7
-
-	# Frame atual
-	var frame := clampi(
-		_get_visual_frame(animation),
-		0,
-		frame_count - 1
-	)
-
-	# Região do sprite na spritesheet
-	var source := Rect2(
-		Vector2(frame * SPRITE_FRAME_SIZE.x, 0),
-		SPRITE_FRAME_SIZE
-	)
-
-	# Dimensões e posicionamento do personagem
-	var destination_size := SPRITE_FRAME_SIZE * SPRITE_SCALE
-
-	var destination := Rect2(
-		Vector2(
-			pos.x - destination_size.x / 2.0,
-			pos.y - destination_size.y
-		),
-		destination_size
-	)
-
-	# Desenha o personagem
-	c.draw_texture_rect_region(
-		texture,
-		destination,
-		source,
-		Color.WHITE
-	)
-
-	# Debug de combate: preservado
+	# Debug de combate permanece no Fighter.
 	if show_boxes:
 		c.draw_rect(
 			hurtbox(),

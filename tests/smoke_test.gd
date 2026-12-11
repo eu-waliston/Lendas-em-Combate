@@ -42,6 +42,8 @@ func _physics_process(_delta: float) -> bool:
 		0:  # espera a intro acabar
 			if main.phase == main.Phase.FIGHT:
 				check(true, "intro terminou e a luta começou")
+				check(f1.character_renderer != null, "Saci inicializou seu renderizador visual")
+				check(f2.character_renderer != null, "Curupira inicializou seu renderizador visual")
 				_next()
 		1:  # P1 anda para frente
 			press("p1_right")

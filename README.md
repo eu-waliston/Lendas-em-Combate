@@ -14,6 +14,7 @@
 - Sistema de rounds, hitstop, efeitos de impacto e HUD.
 - Modo de treinamento com dummy configurável, HP infinito e visualização de colisões.
 - Personagens e golpes definidos separadamente da lógica principal do combate.
+- Renderização dos lutadores isolada da máquina de estados e das regras de colisão.
 
 ## Requisitos
 
@@ -24,8 +25,8 @@
 
 1. Clone o repositório:
    ```bash
-   git clone https://github.com/eu-waliston/Lendas-em-Combate-Prot-tipo-de-combate.git
-   cd Lendas-em-Combate-Prot-tipo-de-combate
+   git clone https://github.com/eu-waliston/Lendas-em-Combate.git
+   cd Lendas-em-Combate
    ```
 2. Abra o projeto pelo Godot, selecione `project.godot` e execute com **F5**.
 3. Para executar o teste automatizado sem abrir uma janela:
@@ -122,7 +123,8 @@ As animações disponíveis cobrem idle, soco, chute e reação a golpes. Outros
 │   │   ├── fighter.gd          # Estado, movimentação e lógica do lutador
 │   │   └── move_data.gd        # Estrutura de dados dos golpes
 │   └── characters/
-│       └── character_db.gd     # Personagens, atributos e tabela de golpes
+│       ├── character_db.gd     # Personagens, atributos e tabela de golpes
+│       └── character_renderer.gd # Renderização e animações dos lutadores
 ├── tests/
 │   └── smoke_test.gd            # Teste automatizado headless
 └── project.godot
@@ -131,7 +133,8 @@ As animações disponíveis cobrem idle, soco, chute e reação a golpes. Outros
 ### Onde alterar
 
 - **Balanceamento:** edite os atributos e golpes em `scripts/characters/character_db.gd`.
-- **Regras e estados do lutador:** consulte `scripts/combat/fighter.gd`.
+- **Regras, estados e colisões do lutador:** consulte `scripts/combat/fighter.gd`.
+- **Sprites, escala e apresentação visual:** consulte `scripts/characters/character_renderer.gd`.
 - **Dados de um golpe:** consulte `scripts/combat/move_data.gd`.
 - **Fluxo da partida, rounds e treinamento:** consulte `scripts/core/match_controller.gd`.
 - **Controles:** consulte `scripts/core/input_setup.gd`.
@@ -142,7 +145,7 @@ A intenção é manter os dados de personagens e golpes configuráveis, evitando
 
 Próximas evoluções planejadas:
 
-- [ ] Separar a renderização dos personagens da lógica de combate.
+- [x] Separar a renderização dos personagens da lógica de combate.
 - [ ] Criar perfis visuais independentes para Saci e Curupira.
 - [ ] Sincronizar animações com startup, frames ativos e recovery dos golpes.
 - [ ] Adicionar animações de caminhada, corrida, agachamento, pulo, dash, agarrão e nocaute.
