@@ -534,6 +534,7 @@ func draw(c: CanvasItem, show_boxes: bool) -> void:
 	character_renderer.draw(
 		c,
 		pos,
+		GROUND_Y,
 		facing,
 		state_name(),
 		move_limb,
