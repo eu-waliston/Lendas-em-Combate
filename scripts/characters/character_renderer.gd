@@ -30,6 +30,7 @@ func _init(character_data: Dictionary = {}) -> void:
 func draw(
 	c: CanvasItem,
 	pos: Vector2,
+	ground_y: float,
 	facing: int,
 	state_name: String,
 	move_limb: String,
@@ -39,7 +40,7 @@ func draw(
 ) -> void:
 	# Sombra visual, independente das caixas de colisão.
 	c.draw_rect(
-		Rect2(pos.x - 34.0, pos.y + 620.0 - 4.0, 68.0, 8.0),
+		Rect2(pos.x - 34.0, ground_y - 4.0, 68.0, 8.0),
 		Color(0, 0, 0, 0.35)
 	)
 
